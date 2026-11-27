@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CampusFest Growth Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an ops desk for a growth team: finding first, then the numbers that prove it.
+   IDEA: the festival's turnstile ledger: every number traces back to a gate scan.
+   PICTURE: the funnel and the pacing line, large, at the top of each tab.
+   COLOUR and TYPE: RISA navy field, blue for data, amber for the target, red only for leaks; Montserrat + Poppins.
+   LAYOUT: black top bar with tabs and the as-of control; KPI strip; two-thirds chart, one-third ruled column. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1424);--panel:light-dark(#f3f6fe,#121d33);--ink:light-dark(#0d0d0d,#eef1f8);--mut:light-dark(#535353,#a9b2c5);--rule:light-dark(#e2e6f0,#24314d);--navy:light-dark(#092a5e,#9fb6ff);--blue:light-dark(#2963e4,#6f97ff);--peri:light-dark(#6884fe,#8aa0ff);--lav:light-dark(#e5e7fe,#1c2a4a);--amber:#f9a801;--red:light-dark(#e40814,#ff5a63);--good:light-dark(#2963e4,#6f97ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(22px,3vw,32px);color:var(--navy)}h2{font-size:17px;color:var(--navy)}
+.top{background:#0d0d0d;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px max(3vw,14px);z-index:5}
+@media(min-width:861px){.top{position:sticky;top:0}}
+.brand{font-family:Montserrat;font-weight:800;color:#f9a801;font-size:15px}
+.tabs{display:flex;gap:6px}.tabs a{color:#b3b3b3;text-decoration:none;font-weight:500;padding:8px 12px;border-radius:6px;min-height:40px;display:flex;align-items:center}
+.tabs a[aria-current=page]{color:#fff;background:#1d2a44;box-shadow:inset 0 -2px #f9a801}
+.tabs a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #f9a801;outline-offset:2px}
+.asof{margin-inline-start:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:#cbcbcb}
+.asof input[type=range]{width:min(220px,40vw);accent-color:#f9a801}
+.asof b{color:#fff;font-weight:600;min-width:92px}
+.chip{background:#1d2a44;color:#e5e7fe;border:0;border-radius:14px;padding:6px 10px;font:500 12px Poppins;cursor:pointer;min-height:32px}
+.chip[aria-pressed=true]{background:#f9a801;color:#0d0d0d}
+main{max-width:1280px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+.lede{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;margin-bottom:14px}
+.lede p{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.replay{display:inline-block;font-size:12px;font-weight:600;color:light-dark(#8a5d00,#f9c851);background:light-dark(#fff3d6,#3a2e10);border-radius:10px;padding:2px 10px;margin-bottom:8px}
+.tag{font-size:12px;color:var(--mut);border:1px solid var(--rule);border-radius:12px;padding:3px 10px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border-radius:10px;padding:12px 14px}
+.kpi .l{font-size:12.5px;color:var(--mut)}.kpi .v{font:700 clamp(22px,2.6vw,28px)/1.1 Montserrat;color:var(--navy);margin:2px 0;white-space:nowrap}
+.kpi .d{font-size:12.5px}.up{color:var(--blue)}.dn{color:var(--red)}
+.meter{height:6px;background:var(--lav);border-radius:3px;margin-top:8px;position:relative;overflow:visible}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:3px}
+.meter s{position:absolute;top:-3px;width:2px;height:12px;background:var(--amber)}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+.grid.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.card{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.card>p.sub{margin:4px 0 10px;color:var(--mut);font-size:13px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-inline-end:6px;border-radius:2px}
+.rows{display:grid;gap:7px}
+.row{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 64px;align-items:center;gap:8px;font-size:13px}
+.row .bar{height:18px;background:var(--lav);border-radius:4px;position:relative}
+.row .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.row .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.guide{position:absolute;top:-4px;bottom:-4px;border-left:1.5px dashed var(--mut);opacity:.7}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--navy);cursor:pointer;user-select:none}
+th[aria-sort]::after{content:" ▾"}th[aria-sort=ascending]::after{content:" ▴"}
+td.hot{background:light-dark(#fdecec,#3a1820);color:var(--red);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.p-scale{background:light-dark(#dcecff,#1c2f57);color:var(--blue)}.p-watch{background:light-dark(#fff3d6,#3a2e10);color:light-dark(#8a5d00,#f9c851)}.p-info{background:light-dark(#eef0f6,#1c2436);color:var(--mut)}.p-stop{background:light-dark(#fdecec,#3a1820);color:var(--red)}
+.scroll{overflow-x:auto}
+.leak{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.leak div{border-left:3px solid var(--red);padding:4px 10px}.leak b{font:700 22px Montserrat;color:var(--ink);display:block}
+.leak span{font-size:12.5px;color:var(--mut)}
+.stack{display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:600}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden}
+details{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}summary{cursor:pointer;font-weight:600;color:var(--navy);min-height:32px}
+dl{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:6px 16px;font-size:13.5px}dt{font-weight:600}dd{margin:0;color:var(--mut)}
+.note{font-size:12.5px;color:var(--mut);margin-top:8px}
+.banner{background:light-dark(#fff3d6,#3a2e10);color:light-dark(#5c3d00,#f9d98a);border-radius:8px;padding:8px 12px;font-size:13px}
+.savenote{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0d0d0d;color:#fff;border-radius:8px;padding:8px 14px;font-size:13px;z-index:30;margin:0}.savenote:empty{display:none}.savenote.bad{background:#a3000c}
+.replay.live{color:light-dark(#0b4a2f,#8fe0b5);background:light-dark(#dff5e9,#123526)}
+.btn{background:var(--navy);color:light-dark(#fff,#0c1424);border:0;border-radius:8px;padding:9px 14px;font:600 13.5px Poppins;cursor:pointer;min-height:40px}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--rule)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:30px;padding:4px 10px;font-size:12px}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut);margin-top:8px}
+.fld input,.fld select,.fld textarea,#taskFilter,.tasks select{font:15px Poppins;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:7px;padding:8px 10px;min-height:40px}
+.trf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.mini{font-size:12.5px}.mini td:first-child{white-space:normal}.mini td,.mini th{padding:5px 6px}.mini .sel td{background:var(--panel);font-weight:600}
+.mut,.mutedcell{color:var(--mut);font-size:12px}td.mutedcell{text-align:left;white-space:normal}
+tr.tot td{font-weight:700;border-top:2px solid var(--navy)}
+.err{color:var(--red);font-size:13px;margin:8px 0}.err:empty{display:none}
+#trPreview{margin:10px 0}.impact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.impact div{background:var(--panel);border-radius:8px;padding:8px}.impact b{font:700 20px Montserrat;display:block}.impact span{font-size:12px;color:var(--mut)}
+.confirm{border:2px solid var(--amber);border-radius:10px;padding:10px 12px;margin-top:10px}.confirm p{margin:0 0 8px}
+.h3,.exp h3{font-size:14px;margin:16px 0 6px;color:var(--navy)}
+.expf{border-top:1px solid var(--rule);padding-top:10px;margin-top:10px}.expf .btn{margin-top:8px}
+.expg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.expg div{background:var(--panel);border-radius:8px;padding:8px}.expg b{font:700 20px Montserrat;display:block}.expg span{font-size:12px;color:var(--mut)}
+.tasks td.wrap{white-space:normal;text-align:left;min-width:260px}.tasks td{vertical-align:top}
+.modal{position:fixed;inset:0;background:rgba(5,10,25,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;z-index:40;overflow:auto}
+.sheet{background:var(--bg);border-radius:14px;padding:18px;width:min(640px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.tcount{display:block;font-size:11px;color:var(--mut)}
+fieldset.ev{border:1px solid var(--rule);border-radius:10px;margin:12px 0 0;padding:4px 12px 10px}fieldset.ev legend{font-size:12.5px;font-weight:600;color:var(--navy);padding:0 4px}.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px;min-height:32px}.chk input{width:18px;height:18px}
+.idea{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(0,2.4fr) 130px 150px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}.idea:last-child{border-bottom:0}.idea .why{font-size:12.5px;color:var(--mut)}.idea .big{font:700 14px Montserrat}.idea .mis{font-size:11.5px;color:var(--red);display:block}
+@media(max-width:760px){.idea{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.idea .why{grid-column:1/-1}}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
+.chat{display:flex;flex-direction:column;min-height:540px}#chatLog{flex:1;display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding:4px 2px 10px}
+.msg{max-width:92%;padding:10px 12px;border-radius:12px;font-size:14.5px}.msg p{margin:0 0 6px}.msg p:last-child{margin:0}.msg ul{margin:4px 0;padding-left:18px}
+.msg.me{align-self:flex-end;background:var(--navy);color:light-dark(#fff,#0c1424)}.msg.ai{align-self:flex-start;background:var(--panel)}.msg.sys{align-self:center;font-size:12.5px;color:var(--mut);background:transparent;padding:2px}
+.msg.card-p{align-self:flex-start;border:2px solid var(--amber);background:var(--bg)}.pd{display:grid;grid-template-columns:110px minmax(0,1fr);gap:3px 10px;font-size:13px;margin:8px 0}.pd dt{font-weight:600}.pd dd{margin:0}
+.steps{align-self:flex-start;font-size:12px;color:var(--mut);display:grid;gap:2px}.thinking{color:var(--mut)}
+.cite{font:600 11px Poppins;border:0;border-radius:8px;background:light-dark(#dcecff,#1c2f57);color:var(--blue);padding:1px 6px;margin:0 2px;cursor:pointer;vertical-align:1px}
+.chatform{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--rule);padding-top:10px}.chatform textarea{flex:1;font:15px Poppins;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;resize:vertical;min-height:48px}.chatbtns{display:flex;flex-direction:column;gap:6px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}.chip2{text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:7px 10px;font:13px Poppins;cursor:pointer;min-height:36px}.chip2:hover{border-color:var(--blue)}
+.srcbox{margin-top:14px}.srcbox pre{font-size:11.5px;max-height:320px;overflow:auto;background:var(--panel);padding:8px;border-radius:8px;white-space:pre-wrap}
+@media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.storebadge{font-size:12px;font-weight:600;border-radius:10px;padding:2px 10px;background:light-dark(#dff5e9,#123526);color:light-dark(#0b4a2f,#8fe0b5)}.storebadge[data-mode=memory]{background:light-dark(#fdecec,#3a1820);color:var(--red)}.storebadge:empty{display:none}
+#load{padding:60px 20px;text-align:center;color:var(--mut)}
+[hidden]{display:none!important}
+@media(max-width:860px){.grid,.grid.even{grid-template-columns:minmax(0,1fr)}.asof{margin-inline-start:0}}
+@media(max-width:600px){.row{grid-template-columns:90px minmax(0,1fr) 56px}dl{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.meter i,.row .bar i{transition:width .4s ease}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">CampusFest Growth Center</span>
+  <nav class="tabs" aria-label="Sections"><a href="#measure" id="t-measure">Measure</a><a href="#diagnose" id="t-diagnose">Diagnose</a><a href="#decide" id="t-decide">Decide</a><a href="#execute" id="t-execute">Execute</a><a href="#copilot" id="t-copilot">Copilot</a></nav>
+  <div class="asof"><label for="asof">Data as of</label><input type="range" id="asof" min="0" max="90" value="90"><b id="asofTxt">20 Apr 2025</b>
+    <span id="presets"></span></div>
+</header>
+<main>
+  <p id="persist" class="banner" hidden></p><p id="saveNote" class="savenote" role="status" aria-live="polite"></p>
+  <div id="load">Loading the 2025 attendee dataset into the database…</div>
+
+  <section id="measure" hidden>
+    <div class="lede"><div><span class="replay">2025 historical replay · forecast benchmarked on 2025 itself</span><h1 id="mTitle"></h1><p id="mSub"></p></div><span class="tag" id="mTarget"></span></div>
+    <div class="kpis" id="mKpis"></div>
+    <div class="grid">
+      <div class="card"><h2>Registrations: actual vs on-pace target</h2><p class="sub" id="paceSub"></p>
+        <div class="fig" id="paceFig"><svg role="img" aria-label="Cumulative registrations against the paced target"></svg></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Actual registrations</span><span><i style="background:var(--amber)"></i>Target, paced on the 2025 curve</span><span><i style="background:var(--peri);opacity:.6"></i>Replay projection</span></div></div>
+      <div class="card"><h2>Funnel</h2><p class="sub">Unique external people at each step. Impressions and sessions are anonymous counts.</p><div class="rows" id="funnel"></div></div>
+    </div>
+    <div class="grid even" style="margin-top:14px">
+      <div class="card"><h2>Target vs actual vs projected</h2><p class="sub">Goals from the target version in force on the as-of date.</p><div class="rows" id="tap"></div></div>
+      <div class="card"><h2>Where the replay projection comes from</h2><p class="sub">Per channel: registrations ÷ 2025 pace share × 2025 confirm rate × 2025 show-up, plus walk-ins.</p><div class="rows" id="projMix"></div></div>
+    </div>
+  </section>
+
+  <section id="diagnose" hidden>
+    <div class="lede"><div><h1 id="dTitle"></h1><p id="dSub"></p></div><span class="tag" title="The scale and stop rules apply to the cost of extra attendees caused by new spend, measured in a controlled test">Average-cost bands, not scale/stop decisions</span></div>
+    <div class="grid even">
+      <div class="card"><h2 id="cpaH">Cost per attendee by channel</h2><p class="sub" id="cpaSub">Net spend ÷ attendees acquired by that channel. Dashed lines: ₹150 and ₹300.</p><div class="rows" id="cpa"></div></div>
+      <div class="card"><h2 id="showH">Show-up rate by channel</h2><p class="sub" id="showSub">Confirmed people who were admitted and verified ÷ confirmed people. Dashed line: blended rate.</p><div class="rows" id="show"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Leak panel: registered people without a verified admission</h2><p class="sub" id="leakSub"></p>
+      <div class="stack" id="leakBar"></div><div class="leak" id="leaks"></div></div>
+    <div class="card" style="margin-top:14px"><h2>Channel table</h2><p class="sub">Click a column to sort. Red marks the step where each channel loses the most people (e.g. Paid Social loses 280 between identified and registered).</p>
+      <div class="scroll"><table id="chTable"></table></div></div>
+    <div class="grid even" style="margin-top:14px">
+      <div class="card"><h2>Weekly registrations by channel</h2><p class="sub">Monday-starting weeks, up to the as-of date.</p>
+        <div class="fig" id="weekFig" style="min-height:260px"><svg role="img" aria-label="Weekly registrations stacked by channel"></svg></div><div class="legend" id="weekLegend"></div></div>
+      <div class="card"><h2>Engagement signals</h2><p class="sub">Show-up of confirmed people who did vs did not take each action. A signal, not proof of cause.</p><div class="scroll"><table id="eng"></table></div></div>
+    </div>
+  </section>
+
+  <section id="decide" hidden>
+    <div class="lede"><div><span class="replay live">Decide · live 2027 plan · 2025 rates × 2027 campaigns, budgets and venue policy</span><h1 id="pTitle"></h1><p id="pSub"></p></div><div style="display:grid;gap:6px;justify-items:end"><span class="tag">CampusFest 2027 · 10–11 Apr 2027 · target 2,600</span><span class="storebadge"></span></div></div>
+    <div class="kpis" id="pKpis"></div>
+    <div class="card" style="margin-bottom:14px"><h2>Scale, change or stop: status of each idea</h2><p class="sub">The rule reads the test evidence: Scale under ₹150 per extra attendee, Change between ₹150 and ₹300, Stop over ₹300; paid retargeting pauses above ₹225 per confirmed. No verdict until the sample is big enough. The owner's recorded decision sits beside it.</p><div id="ideas"></div></div>
+    <div class="grid">
+      <div class="card"><h2>Forecast by budget line</h2><p class="sub">Confirmed = 2025 confirmed × (2027 budget ÷ 2025 spend)<sup>0.6</sup>; show-up = 2025 show-up + Show-up Engine lift, capped at 93%; Campus Clash = ₹2,000 per heat campus.</p><div class="scroll"><table id="pTable"></table></div></div>
+      <div class="card"><h2>Venue entry policy</h2><p class="sub">Decides how many waitlisted people can still get in. Pick the policy the venue confirms; the forecast recalculates.</p>
+        <label class="fld">Policy<select id="venueSel"></select></label>
+        <label class="fld" id="holdersRow">People holding the capped festival-entry pass<input id="holders" type="number" min="0" step="50" inputmode="numeric"></label>
+        <table class="mini" style="margin-top:10px"><thead><tr><th>Case</th><th>Recovered</th><th>Total</th><th>vs 2,600</th></tr></thead><tbody id="venueCases"></tbody></table>
+        <h2 style="margin-top:18px">Registration checkpoints</h2><div class="rows" id="pacing" style="margin-top:8px"></div></div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="card"><h2>Experiment results</h2><p class="sub">Enter results as they come in. The idea statuses above update from these. Other ideas take their test result in Execute → Edit campaign.</p>
+        <form id="expRef" class="expf"><b>Squad perks vs plain link</b><div class="trf">
+          <label class="fld">Perk inviters<input id="rPi" type="number" min="0" inputmode="numeric"></label><label class="fld">Perk new verified regs<input id="rPr" type="number" min="0" inputmode="numeric"></label>
+          <label class="fld">Plain-link inviters<input id="rLi" type="number" min="0" inputmode="numeric"></label><label class="fld">Plain-link new verified regs<input id="rLr" type="number" min="0" inputmode="numeric"></label></div><button class="btn ghost">Save referral results</button></form>
+        <form id="expClash" class="expf"><b>Campus Clash pilot</b><div class="trf">
+          <label class="fld">Heats run<input id="cH" type="number" min="0" inputmode="numeric"></label><label class="fld">Sign-ups per heat<input id="cS" type="number" min="0" step="0.1" inputmode="decimal"></label>
+          <label class="fld">Extra regs per campus over control<input id="cL" type="number" step="0.1" inputmode="decimal"></label></div><button class="btn ghost">Save Clash results</button></form>
+        <div id="expOut"></div></div>
+    </div>
+  </section>
+
+  <section id="execute" hidden>
+    <div class="lede"><div><h1>Execute: campaigns, budget and tasks</h1><p>Add or edit campaigns and tasks; every change is saved and flows into the Decide forecast. Tasks never move money; budget moves only through a confirmed transfer.</p></div><div style="display:grid;gap:6px;justify-items:end"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="newCamp">Add campaign</button><button class="btn ghost" id="newTask">New task</button></div><span class="storebadge"></span></div></div>
+    <div class="card" id="campList"></div>
+    <div class="grid even" style="margin-top:14px">
+      <div class="card"><h2>Move budget</h2><p class="sub">Preview first. The move only happens after you confirm and execute; it is saved and logged, and the total stays ₹3,00,000.</p>
+        <div class="trf"><label class="fld">From<select id="trFrom"></select></label><label class="fld">To<select id="trTo"></select></label><label class="fld">Amount (₹)<input id="trAmt" type="number" min="0" step="500" value="10000" inputmode="numeric"></label></div>
+        <label class="fld">Reason (optional)<input id="trNote" maxlength="200" placeholder="e.g. fund the squad-perk test arm"></label>
+        <div id="trPreview"></div>
+        <button class="btn" id="trGo">Review transfer</button>
+        <div id="trConfirm" class="confirm" hidden><p id="trConfirmTxt"></p><button class="btn" id="trExec">Execute transfer</button> <button class="btn ghost" id="trCancel">Cancel</button></div>
+        <h3 class="h3">Transfer log</h3><div id="ledger"></div></div>
+      <div class="card"><h2>Tests and tasks</h2><p class="sub" id="taskCount"></p><select id="taskFilter" aria-label="Filter by campaign" style="margin-bottom:10px"></select><div id="taskList"></div></div>
+    </div>
+  </section>
+
+  <section id="copilot" hidden>
+    <div class="lede"><div><h1>Copilot</h1><p>Ask about the 2025 data or the 2027 plan. Every number comes from a tool call and links to its source; tasks and transfers wait for your confirmation.</p></div><button class="btn ghost" id="chatClear">Clear chat</button></div>
+    <p id="chatOff" class="banner" hidden>The copilot uses Claude, which works when this page is open on claude.ai while you are signed in. The rest of the Growth Center works without it.</p>
+    <div class="cgrid">
+      <div class="card chat"><div id="chatLog" aria-live="polite"></div>
+        <form id="chatForm" class="chatform"><textarea id="chatIn" rows="2" placeholder="e.g. Which campaign should we test first, and why?" aria-label="Ask the copilot"></textarea><div class="chatbtns"><button class="btn" id="chatSend">Ask</button><button type="button" class="btn ghost" id="chatStop" hidden>Stop</button></div></form></div>
+      <div><div class="card"><h2>Try these</h2><p class="sub">The 10 test questions from the plan, plus two actions.</p><div id="chatChips" class="chips2"></div></div>
+        <div class="card srcbox" id="srcBox" hidden></div></div>
+    </div>
+  </section>
+
+  <div id="cmodal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="cmHead"><form id="cmForm" class="sheet">
+    <h2 id="cmHead">Add a campaign</h2><input type="hidden" id="cmId">
+    <div class="trf"><label class="fld">Name<input id="cmName" maxlength="80"></label><label class="fld">Owner<input id="cmOwner" list="ownerList" maxlength="60"></label>
+    <label class="fld">Start<input id="cmStart" type="date"></label><label class="fld">End<input id="cmEnd" type="date"></label>
+    <label class="fld">Target attendees<input id="cmTarget" type="number" min="0" inputmode="numeric"></label><label class="fld">Channel or audience<input id="cmChannel" maxlength="80" placeholder="optional"></label>
+    <label class="fld">Status<select id="cmStatus"></select></label><label class="fld">Decision<select id="cmDecision"></select></label>
+    <label class="fld">Plan budget (₹)<input id="cmBudget" type="number" disabled></label></div>
+    <fieldset class="ev"><legend>Test evidence (drives the scale / change / stop rule)</legend><div class="trf">
+    <label class="fld">Test spend (₹)<input id="cmTSpend" type="number" min="0" inputmode="numeric"></label>
+    <label class="fld">Extra attendees measured vs control<input id="cmTExtra" type="number" min="0" step="0.1" inputmode="decimal"></label>
+    <label class="fld" id="cmCpcRow">Cost per confirmed, last 2 weeks (₹)<input id="cmCpc" type="number" min="0" inputmode="numeric"></label></div>
+    <label class="chk"><input type="checkbox" id="cmTOk"> The sample meets the test plan (enough units and time)</label></fieldset>
+    <p class="note" id="cmBudgetNote"></p><p class="err" id="cmErr"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn ghost" id="cmCancel">Cancel</button><button class="btn" id="cmSave">Save campaign</button></div>
+  </form></div>
+
+  <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="tkHead"><form id="tkForm" class="sheet">
+    <h2 id="tkHead">New task</h2><input type="hidden" id="tkId">
+    <label class="fld">Title<input id="tkTitle" maxlength="160" required></label>
+    <div class="trf"><label class="fld">Owner<input id="tkOwner" list="ownerList" maxlength="60" placeholder="e.g. Dev Malhotra"></label><datalist id="ownerList"></datalist>
+    <label class="fld">Deadline<input id="tkDeadline" type="date"></label>
+    <label class="fld">Linked campaign<select id="tkCampaign"></select></label>
+    <label class="fld">Status<select id="tkStatus"><option>To do</option><option>In progress</option><option>Done</option><option>Blocked</option></select></label></div>
+    <label class="fld">Success metric<textarea id="tkMetric" rows="3" maxlength="400"></textarea></label>
+    <label class="fld">Notes<textarea id="tkNotes" rows="2" maxlength="600"></textarea></label>
+    <p class="err" id="tkErr"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn ghost" id="tkCancel">Cancel</button><button class="btn" id="tkSave">Save task</button></div>
+  </form></div>
+
+  <details id="defs" hidden><summary>Metric definitions and data cleaning</summary>
+    <dl>
+      <dt>Attendee</dt><dd>A unique external person with at least one check-in that is admitted and verified. Repeat scans, Day 2 re-entry and manual-plus-scanner overlaps count once. Internal, staff and test people never count.</dd>
+      <dt>Show-up rate</dt><dd>Confirmed people who became attendees ÷ people whose latest status is confirmed, by the channel that acquired them.</dd>
+      <dt>Cost per attendee</dt><dd>Net posted spend (debits less credits, by posting date) ÷ attendees from that channel. Walk-ins are never charged to a channel; the blended figure divides all spend by all attendees.</dd>
+      <dt>Registered / confirmed</dt><dd>Unique external people with a registration created by the as-of moment; confirmed uses the latest status version effective by then.</dd>
+      <dt>As-of date</dt><dd>The end of that day in Asia/Kolkata. Nothing recorded later is counted, so a past date replays what the team could see then.</dd>
+      <dt>Projection</dt><dd>Registrations so far ÷ share of final registrations 2025 had reached that many days out, × each channel's 2025 confirm rate and show-up, plus 2025 walk-ins. Because this replay uses 2025 as its own benchmark, the registration projection lands on 2,800 by construction; in 2027 the same views use 2025 as the benchmark.</dd>
+      <dt>Average-cost bands</dt><dd>Low under ₹150, mid ₹150–300, high over ₹300 average spend per attendee. They point to where to run a test. The plan's scale and stop rules use the extra cost per extra attendee measured by that test.</dd>
+      <dt>Leaks</dt><dd>Until the festival closes, a confirmed person without a verified admission is "not admitted yet", not a no-show. Denied and pending are the recorded scan results; the data does not record why.</dd>
+      <dt>Attribution</dt><dd>The campaign on the registration, which equals the person's fixed first-touch campaign in this dataset.</dd>
+    </dl>
+    <h3 style="font-size:14px;margin:14px 0 6px">Duplicates removed on load</h3><div class="scroll"><table id="dq"></table></div>
+    <p class="note">The SQL behind every number is in <a href="./sql/metrics.sql.txt">sql/metrics.sql</a>. Source: CampusFest 2025 attendee dataset (synthetic), 15 Jan–20 Apr 2025.</p>
+  </details>
+</main>
+<script src="./lib/sql-wasm.js"></script>
+<script src="./js/plan.js"></script>
+<script src="./js/copilot.js"></script>
+<script>
+{
+const TABLES = ['event','targets','campaigns','marketing','people','interactions','registrations','reg_history','checkins','data_quality'];
+const COLORS = {C01:'#6884fe',C02:'#6c002b',C03:'#b3b3b3',C04:'#092a5e',C05:'#2963e4',C06:'#a9c4ff',C07:'#535353'};
+const START = new Date('2025-01-20T00:00:00Z'), FINAL = 90;
+const PRESETS = [['20 Feb','2025-02-20'],['13 Mar','2025-03-13'],['27 Mar','2025-03-27'],['5 Apr','2025-04-05'],['Final','2025-04-20']];
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = v => v == null ? '–' : Math.round(v).toLocaleString('en-IN');
+const rs = v => v == null ? '–' : '₹' + Math.round(v).toLocaleString('en-IN');
+const pc = v => v == null ? '–' : (v * 100).toFixed(1) + '%';
+const dstr = i => new Date(START.getTime() + i * 864e5).toISOString().slice(0, 10);
+const nice = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+let db, S = {}, sortKey = 'cost_per_attendee', sortAsc = true;
+
+function rows(sql, p) { const st = db.prepare(sql); if (p) st.bind(p); const out = []; while (st.step()) out.push(st.getAsObject()); st.free(); return out; }
+const one = (sql, p) => rows(sql, p)[0] || {};
+
+async function boot() {
+  let SQL;
+  try { SQL = await initSqlJs({locateFile: f => './lib/' + f}); }
+  catch (e) {
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = './lib/sql-asm.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    SQL = await initSqlJs();
+  }
+  db = new SQL.Database();
+  const data = await Promise.all(TABLES.map(t => fetch('./data/' + t + '.json').then(r => r.json())));
+  db.exec('BEGIN');
+  TABLES.forEach((t, i) => {
+    const recs = data[i], cols = Object.keys(recs[0]);
+    db.exec(`CREATE TABLE ${t} (${cols.map(c => '"' + c + '"').join(',')})`);
+    const st = db.prepare(`INSERT INTO ${t} VALUES (${cols.map(() => '?').join(',')})`);
+    for (const r of recs) st.run(cols.map(c => r[c]));
+    st.free();
+  });
+  db.exec('COMMIT');
+  const [metrics, snap] = await Promise.all(['./sql/metrics.sql.txt', './sql/snapshot.sql.txt'].map(u => fetch(u).then(r => r.text())));
+  db.exec(metrics); S.snap = snap;
+  S.curve = rows('SELECT days_out, share FROM bench_curve ORDER BY days_out DESC');
+  S.targets = rows('SELECT * FROM targets ORDER BY effective_at');
+  S.event = one('SELECT * FROM event');
+  $('dq').innerHTML = '<tr><th>Table</th><th>Rows in</th><th>Duplicates removed</th><th>Rows kept</th><th>Key</th></tr>' +
+    rows('SELECT * FROM data_quality').map(r => `<tr><td>${esc(r.table)}</td><td>${nf(r.rows_in)}</td><td>${nf(r.duplicates_removed)}</td><td>${nf(r.rows_out)}</td><td>${esc(r.key)}</td></tr>`).join('');
+  $('presets').innerHTML = PRESETS.map(([l, d]) => `<button class="chip" data-d="${d}">${l}</button>`).join(' ');
+  $('presets').addEventListener('click', e => { const d = e.target.dataset?.d; if (d) { $('asof').value = Math.round((new Date(d + 'T00:00:00Z') - START) / 864e5); refresh(); } });
+  let t; $('asof').addEventListener('input', () => { $('asofTxt').textContent = nice(dstr(+$('asof').value)); clearTimeout(t); t = setTimeout(refresh, 120); });
+  db.exec(S.snap);
+  const base = Object.fromEntries(rows('SELECT * FROM v_channel').map(r => [r.campaign_id, r]));
+  const names = Object.fromEntries(rows('SELECT campaign_id, campaign_name FROM campaigns ORDER BY campaign_id').map(r => [r.campaign_id, r.campaign_name]));
+  $('chTable').addEventListener('click', e => {
+    const id = e.target.dataset?.test; if (id) { window.GC?.openTask(id); return; }
+    const th = e.target.closest('th'); const k = th?.dataset.k;
+    if (k && !k.startsWith('_')) { if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = k === 'campaign_name' || k.startsWith('cost'); } diagnose(); window.GC?.renderDiagTests?.(); }
+  });
+  $('load').hidden = true; $('defs').hidden = false;
+  window.GC?.init(base, names);
+  window.GCSQL = {
+    current: () => S.d,
+    at(d, fn) {
+      const back = S.d || '2025-04-20';
+      db.run("UPDATE settings SET value = ? WHERE key = 'as_of'", [d]); db.exec(S.snap);
+      try { return fn(sql => rows(sql)); }
+      finally { db.run("UPDATE settings SET value = ? WHERE key = 'as_of'", [back]); db.exec(S.snap); }
+    }
+  };
+  refresh(); route();
+}
+
+function refresh() {
+  const d = dstr(+$('asof').value);
+  $('asofTxt').textContent = nice(d);
+  document.querySelectorAll('#presets .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
+  db.run("UPDATE settings SET value = ? WHERE key = 'as_of'", [d]);
+  db.exec(S.snap);
+  S.d = d;
+  S.f = one('SELECT * FROM v_funnel');
+  S.t = one('SELECT * FROM v_target');
+  S.p = one('SELECT * FROM v_projection_total');
+  S.pr = rows('SELECT * FROM v_projection');
+  S.ch = rows('SELECT * FROM v_channel');
+  S.l = one('SELECT * FROM v_leaks');
+  S.daily = rows('SELECT * FROM v_daily_regs ORDER BY d');
+  S.week = rows('SELECT * FROM v_weekly_regs ORDER BY week');
+  S.eng = rows('SELECT * FROM v_engagement');
+  S.ended = d >= S.event.event_ends_at.slice(0, 10);
+  measure(); diagnose(); drawPace(); drawWeeks(); window.GC?.renderDiagTests?.();
+}
+
+function kpi(l, v, d, cls, frac, mark) {
+  return `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d ${cls || ''}">${d}</div>` +
+    (frac != null ? `<div class="meter"><i style="width:${Math.min(100, frac * 100)}%"></i>${mark != null ? `<s style="left:${Math.min(100, mark * 100)}%"></s>` : ''}</div>` : '') + '</div>';
+}
+
+function measure() {
+  const {f, t, p} = S, goal = t.visitors_goal, actual = f.attendees, proj = p.projected_attendees;
+  const gap = proj - goal;
+  $('mTarget').textContent = `${t.target_version}: ${nf(goal)} attendees · ${rs(t.budget_inr)} budget`;
+  $('mTitle').textContent = S.ended
+    ? `${nf(actual)} attendees, ${gap >= 0 ? nf(gap) + ' over' : nf(-gap) + ' short of'} the ${nf(goal)} target`
+    : actual > 0 ? `Gates are open: ${nf(actual)} admitted so far, ${nf(proj)} projected against ${nf(goal)}`
+    : `Replay projection: ${nf(proj)} attendees against a ${nf(goal)} target (${gap >= 0 ? '+' + nf(gap) : '−' + nf(-gap)})`;
+  $('mSub').textContent = S.ended
+    ? `${nf(f.attended_campaign)} came through campaigns and ${nf(f.walkins)} walked in; ${nf(f.both_days)} came both days. ${rs(f.spend)} spent, ${rs(f.spend / actual)} per attendee blended.`
+    : `${p.days_out} days to the gates; ${nf(f.registered)} registered so far. The projection divides by the share of 2025's own final registrations reached by this date, so registrations land on 2,800 by construction. Read it as a check of the method, not a forecast.`;
+  const blended = actual ? f.spend / actual : null;
+  $('mKpis').innerHTML = [
+    kpi('Attendees (actual)', nf(actual), S.ended ? `${pc(actual / goal)} of target` : actual ? 'event in progress' : 'gates not open yet', actual >= goal ? 'up' : '', goal ? actual / goal : null),
+    kpi('Attendees (replay projection)', nf(proj), `${gap >= 0 ? '+' : '−'}${nf(Math.abs(gap))} vs ${nf(goal)} target`, gap >= 0 ? 'up' : 'dn', proj / goal / 1.3, 1 / 1.3),
+    kpi('Registered people', nf(f.registered), `goal ${nf(t.registration_goal)}`, '', f.registered / t.registration_goal),
+    kpi('Confirmed', nf(f.confirmed), `${pc(f.registered ? f.confirmed / f.registered : null)} of registered`, ''),
+    kpi('Spend vs budget', rs(f.spend), `${pc(f.spend / t.budget_inr)} of ${rs(t.budget_inr)}`, f.spend > t.budget_inr ? 'dn' : '', f.spend / t.budget_inr),
+    blended ? kpi('Cost per attendee', rs(blended), 'blended, incl. walk-ins', '') : kpi('Cost per confirmed', rs(f.confirmed ? f.spend / f.confirmed : null), 'spend so far ÷ confirmed so far', '')
+  ].join('');
+  const steps = [['Impressions', f.impressions, 'anon'], ['Landing sessions', f.lp_sessions, 'anon'], ['Identified via campaigns', f.identified], ['Registered', f.registered], ['Confirmed', f.confirmed], ['Admitted (campaign)', f.attended_campaign], ['+ Walk-ins', f.walkins, 'walk']];
+  const top = Math.max(f.identified, 1);
+  $('funnel').innerHTML = steps.map(([l, v, k], i) => {
+    const w = k === 'anon' ? 100 : Math.max(1.5, v / top * 100), prev = steps[i - 1];
+    const conv = !k && prev && !prev[2] && prev[1] ? ` <span style="color:var(--mut)">${pc(v / prev[1])}</span>` : '';
+    return `<div class="row"><span>${l}${conv}</span><div class="bar"><i style="width:${w}%;background:${k === 'anon' ? 'var(--peri);opacity:.35' : k === 'walk' ? 'var(--amber)' : 'var(--navy)'}"></i></div><span class="n">${nf(v)}</span></div>`;
+  }).join('');
+  const tap = [['Identified (incl. walk-ins)', one('SELECT COUNT(*) n FROM s_people_ext').n, null, t.identified_goal], ['Registered', f.registered, p.projected_registered, t.registration_goal], ['Attendees', actual, proj, goal], ['Spend (₹)', f.spend, null, t.budget_inr]];
+  $('tap').innerHTML = tap.map(([l, a, pr, g]) => {
+    const mx = Math.max(a, pr || 0, g) * 1.05;
+    return `<div><div style="display:flex;justify-content:space-between;font-size:13px"><b style="font-weight:600">${l}</b><span class="n">${nf(a)}${pr != null ? ` · proj ${nf(pr)}` : ''} · goal ${nf(g)}</span></div>
+      <div class="bar" style="height:16px;background:var(--lav);border-radius:4px;position:relative;margin:4px 0 8px">
+      ${pr != null ? `<i style="position:absolute;inset:0 auto 0 0;width:${pr / mx * 100}%;background:var(--peri);opacity:.35;border-radius:4px"></i>` : ''}
+      <i style="position:absolute;inset:0 auto 0 0;width:${a / mx * 100}%;background:var(--blue);border-radius:4px"></i>
+      <span class="guide" style="left:${g / mx * 100}%;border-color:var(--amber);border-left-style:solid;border-left-width:2px;opacity:1"></span></div></div>`;
+  }).join('') + '<div class="legend"><span><i style="background:var(--blue)"></i>Actual</span><span><i style="background:var(--peri);opacity:.5"></i>Projected</span><span><i style="background:var(--amber)"></i>Goal</span></div>';
+  const mix = S.pr.slice().sort((a, b) => b.projected_attended - a.projected_attended), mm = Math.max(...mix.map(r => r.projected_attended), S.pr[0]?.projected_walkins || 0, 1);
+  $('projMix').innerHTML = mix.map(r => `<div class="row"><span>${esc(r.campaign_name)}</span><div class="bar"><i style="width:${r.projected_attended / mm * 100}%;background:${COLORS[r.campaign_id]}"></i></div><span class="n">${nf(r.projected_attended)}</span></div>`).join('') +
+    `<div class="row"><span>Walk-ins</span><div class="bar"><i style="width:${S.pr[0].projected_walkins / mm * 100}%;background:var(--amber)"></i></div><span class="n">${nf(S.pr[0].projected_walkins)}</span></div>`;
+}
+
+function drawPace() {
+  const s = $('paceFig').querySelector('svg'), W = s.clientWidth, H = s.clientHeight;
+  if (!W) return;
+  const m = {l: 44, r: 14, t: 14, b: 26}, ev = S.event.event_starts_at.slice(0, 10), evDays = Math.round((new Date(ev + 'T00:00:00Z') - START) / 864e5);
+  const goal = S.t.registration_goal, top = Math.max(goal, S.p.projected_registered || 0) * 1.08;
+  const x = i => m.l + i / evDays * (W - m.l - m.r), y = v => H - m.b - v / top * (H - m.t - m.b);
+  const share = dOut => { for (const c of S.curve) if (c.days_out <= dOut) return c.share; return 1; };
+  const sh2 = dOut => { let v = 0; for (const c of S.curve) { if (c.days_out >= dOut) v = c.share; } return v; };
+  let pace = '', act = '', g = '';
+  for (let i = 0; i <= evDays; i++) pace += (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(goal * sh2(evDays - i)).toFixed(1);
+  const byDay = Object.fromEntries(S.daily.map(r => [r.d, r.cum_total])); let cum = 0; const asI = Math.min(+$('asof').value, evDays);
+  for (let i = 0; i <= asI; i++) { const d = dstr(i); if (byDay[d] != null) cum = byDay[d]; act += (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(cum).toFixed(1); }
+  const projLine = asI < evDays ? `<path d="M${x(asI)},${y(cum)}L${x(evDays)},${y(S.p.projected_registered)}" stroke="var(--peri)" stroke-width="2" stroke-dasharray="5 4" fill="none"/><circle cx="${x(evDays)}" cy="${y(S.p.projected_registered)}" r="4" fill="var(--peri)"/>` : '';
+  for (let v = 0; v <= top; v += 500) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${v.toLocaleString('en-IN')}</text>`;
+  const months = [['Feb', '2025-02-01'], ['Mar', '2025-03-01'], ['Apr', '2025-04-01']].map(([l, d]) => { const i = Math.round((new Date(d + 'T00:00:00Z') - START) / 864e5); return `<text x="${x(i)}" y="${H - 8}" font-size="11" fill="var(--mut)" text-anchor="middle">${l}</text>`; }).join('');
+  const rev = S.targets[1] ? Math.round((new Date(S.targets[1].effective_at.slice(0, 10) + 'T00:00:00Z') - START) / 864e5) : null;
+  const revMark = rev != null && rev <= asI ? `<line x1="${x(rev)}" x2="${x(rev)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--amber)" stroke-dasharray="2 3"/><text x="${x(rev) - 4}" y="${m.t + 10}" text-anchor="end" font-size="11" fill="var(--mut)">Target revised</text>` : '';
+  s.innerHTML = g + months + revMark + `<line x1="${x(evDays)}" x2="${x(evDays)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="${x(evDays) - 4}" y="${H - m.b - 6}" text-anchor="end" font-size="11" fill="var(--mut)">Fest opens</text>` +
+    `<path d="${pace}" stroke="var(--amber)" stroke-width="2.5" fill="none"/><path d="${act}" stroke="var(--blue)" stroke-width="3" fill="none"/>${projLine}` +
+    `<circle cx="${x(asI)}" cy="${y(cum)}" r="4.5" fill="var(--blue)"/><text x="${Math.min(x(asI) + 8, W - 60)}" y="${y(cum) - 8}" font-size="12" font-weight="600" fill="var(--blue)">${cum.toLocaleString('en-IN')}</text>`;
+  const needed = Math.round(goal * sh2(Math.max(0, evDays - asI)));
+  $('paceSub').textContent = `${nf(cum)} registered by ${nice(S.d)}; the paced target for that day is ${nf(needed)} (${cum >= needed ? '+' : '−'}${nf(Math.abs(cum - needed))}). Goal: ${nf(goal)} registered people.`;
+}
+
+function barRows(el, data, val, fmt, max, guides, color) {
+  el.innerHTML = data.map(r => `<div class="row"><span>${esc(r.campaign_name)}</span><div class="bar"><i style="width:${(val(r) || 0) / max * 100}%;background:${color(r)}"></i>${guides.map(g => `<span class="guide" style="left:${g / max * 100}%"></span>`).join('')}</div><span class="n">${fmt(val(r))}</span></div>`).join('');
+}
+
+function status(c) { return c == null ? ['p-watch', 'no attendees yet'] : c < 150 ? ['p-scale', 'low avg: test more'] : c > 300 ? ['p-stop', 'high avg: test a cut'] : ['p-watch', 'mid avg: review']; }
+
+function diagnose() {
+  const ch = S.ch, f = S.f, l = S.l;
+  const withA = ch.filter(r => r.cost_per_attendee != null);
+  const best = withA.slice().sort((a, b) => a.cost_per_attendee - b.cost_per_attendee)[0], worst = withA.slice().sort((a, b) => b.cost_per_attendee - a.cost_per_attendee)[0];
+  if (best) {
+    const acq = worst.cost_per_confirmed / best.cost_per_confirmed, shw = best.show_rate / worst.show_rate;
+    $('dTitle').textContent = `${worst.campaign_name}: ${rs(worst.cost_per_attendee)} vs ${rs(best.cost_per_attendee)} per attendee for ${best.campaign_name}, driven by both acquisition cost and show-up`;
+    $('dSub').textContent = `Cost per attendee = cost per confirmed person ÷ show-up. ${worst.campaign_name} costs ${rs(worst.cost_per_confirmed)} vs ${rs(best.cost_per_confirmed)} per confirmed person (${acq.toFixed(1)}×) and shows up at ${pc(worst.show_rate)} vs ${pc(best.show_rate)} (${shw.toFixed(1)}×). The first points to an acquisition test, the second to a reminder test.`; }
+  else { $('dTitle').textContent = 'No admissions yet, so the cost view uses confirmed people'; $('dSub').textContent = 'Cost per attendee fills in once the gates open; until then read cost per confirmed in the table and show-up from 2025.'; }
+  const live = S.f.attendees > 0, bench = Object.fromEntries(S.pr.map(r => [r.campaign_id, r.bench_show_rate]));
+  const cval = r => live ? r.cost_per_attendee : r.cost_per_confirmed;
+  $('cpaH').textContent = live ? 'Cost per attendee by channel' : 'Cost per confirmed so far, by channel';
+  $('cpaSub').textContent = live ? 'Average: net spend ÷ attendees the channel acquired. Dashed lines at ₹150 and ₹300 mark average-cost bands. The scale (under ₹150) and stop (over ₹300) rules apply to the extra cost per extra attendee from a controlled test, not to this average. A low average justifies testing more spend, not raising spend or rewards outright.' : 'No one has been admitted yet, so this shows cost per confirmed person, with no attendee thresholds drawn. The only per-confirmed rule in the plan is paid retargeting: pause above ₹225.';
+  const cs = ch.slice().sort((a, b) => (cval(a) ?? 1e9) - (cval(b) ?? 1e9));
+  const cmax = Math.max(350, ...ch.map(r => cval(r) || 0)) * 1.05;
+  barRows($('cpa'), cs, cval, rs, cmax, live ? [150, 300] : [], r => { const c = cval(r); return c == null ? 'var(--rule)' : !live ? 'var(--navy)' : c < 150 ? 'var(--blue)' : c > 300 ? 'var(--red)' : 'var(--amber)'; });
+  const blendShow = f.confirmed ? ch.reduce((s, r) => s + r.confirmed_attended, 0) / f.confirmed : 0;
+  const sval = r => live ? r.show_rate : bench[r.campaign_id];
+  const bShow = live ? blendShow : 1925 / 2500;
+  $('showH').textContent = live ? 'Show-up rate by channel' : 'Expected show-up by channel (2025 benchmark)';
+  $('showSub').textContent = live ? 'Confirmed people who were admitted and verified ÷ confirmed people. Dashed line: blended rate.' : 'Gates are not open yet, so this is the 2025 final show-up the projection uses. Dashed line: 2025 blended 77.0%.';
+  const ss = ch.slice().sort((a, b) => (sval(b) ?? -1) - (sval(a) ?? -1));
+  barRows($('show'), ss, sval, pc, 1, [bShow], r => (sval(r) ?? 0) < bShow - 0.1 ? 'var(--red)' : live ? 'var(--navy)' : 'var(--peri)');
+
+  const notIn = l.confirmed_no_admission, never = notIn - l.gate_issue_no_admission, reg = f.registered || 1;
+  const parts = [['Admitted', f.attended_campaign, 'var(--navy)'], [S.ended ? 'Confirmed, no scan recorded' : 'Confirmed, no verified admission yet', never, 'var(--red)'], ['Scan recorded as denied or pending', l.gate_issue_no_admission, '#a3000c'], ['Cancelled', l.cancelled, 'var(--peri)'], ['Waitlisted', l.waitlisted, 'var(--amber)'], ['Interested only', l.interested_unconfirmed, 'var(--mut)']];
+  const other = reg - parts.reduce((s, p) => s + p[1], 0);
+  $('leakBar').innerHTML = parts.filter(p => p[1] > 0).map(([n, v, c]) => `<div style="width:${v / reg * 100}%;background:${c}" title="${n}: ${nf(v)}">${v / reg > 0.07 ? nf(v) : ''}</div>`).join('') + (other > 0 ? `<div style="width:${other / reg * 100}%;background:var(--lav)"></div>` : '');
+  const gateBy = rows("SELECT c.campaign_name, g.result, COUNT(*) n FROM s_gate g LEFT JOIN campaigns c ON c.campaign_id = g.campaign_id GROUP BY 1, 2");
+  const gateTxt = gateBy.length ? gateBy.map(g => `${nf(g.n)} ${esc(g.result)}`).join(', ') + ([...new Set(gateBy.map(g => g.campaign_name))].length === 1 ? ` (all ${esc(gateBy[0].campaign_name || 'no campaign')})` : '') : 'none yet';
+  const worstNo = ch.slice().sort((a, b) => (b.confirmed - b.confirmed_attended) - (a.confirmed - a.confirmed_attended))[0];
+  $('leakSub').textContent = S.ended
+    ? `Of ${nf(f.registered)} registered people, ${nf(f.attended_campaign)} had a verified admission. The largest leak is confirmed people with no admission; ${worstNo.campaign_name} accounts for ${nf(worstNo.confirmed - worstNo.confirmed_attended)}. Scan outcomes are as recorded; the data does not say why.`
+    : S.f.attendees ? `The festival is still open, so confirmed people without a verified admission may still arrive. Nothing here is a no-show until the gates close on ${nice(S.event.event_ends_at.slice(0, 10))}.`
+    : `Before the gates open, confirmed people are simply "not admitted yet". Cancellations and the waitlist are the leaks you can act on now.`;
+  $('leaks').innerHTML = [
+    [nf(f.attended_campaign), 'admitted (campaign registrants)', 'var(--navy)'],
+    [nf(never), S.ended ? 'confirmed, no verified admission and no scan recorded' : 'confirmed, no verified admission yet', 'var(--red)'], [nf(l.gate_issue_no_admission), `confirmed, scanned but not admitted: ${gateTxt}. Recorded outcome; cause not in the data`, '#a3000c'],
+    [nf(l.cancelled), 'cancelled', 'var(--peri)'], [nf(l.waitlisted), S.ended ? 'ended on the waitlist' : 'on the waitlist', 'var(--amber)'], [nf(l.interested_unconfirmed), S.ended ? 'stayed "interested", never confirmed' : '"interested", not confirmed yet', 'var(--mut)']
+  ].map(([b, s, c]) => `<div style="border-color:${c}"><b>${b}</b><span>${s}</span></div>`).join('');
+
+  const cols = [['campaign_name', 'Channel'], ['spend', 'Spend', rs], ['identified', 'Identified', nf], ['registered', 'Registered', nf], ['confirmed', 'Confirmed', nf], ['attended', 'Attended', nf], ['show_rate', 'Show-up', v => live ? pc(v) : '–'], ['cost_per_confirmed', '₹ / confirmed', rs], ['cost_per_attendee', '₹ / attendee', rs], ['_status', 'Average-cost band'], ['_test', 'Test']];
+  const tb = ch.slice().sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * (sortAsc ? 1 : -1); });
+  const drops = r => { const d = {identified: 0, registered: r.identified - r.registered, confirmed: r.registered - r.confirmed, attended: r.confirmed - r.confirmed_attended}; const k = Object.keys(d).reduce((a, b) => d[b] > d[a] ? b : a); return S.f.attendees || k !== 'attended' ? k : null; };
+  $('chTable').innerHTML = '<thead><tr>' + cols.map(([k, n]) => `<th data-k="${k}" ${k === sortKey ? `aria-sort="${sortAsc ? 'ascending' : 'descending'}"` : ''}>${n}</th>`).join('') + '</tr></thead><tbody>' +
+    tb.map(r => { const hot = drops(r), [cl, lab] = status(r.cost_per_attendee); return '<tr>' + cols.map(([k, , fm]) => k === '_status' ? `<td><span class="pill ${cl}">${lab}</span></td>` : k === '_test' ? `<td><button class="btn sm" data-test="${esc(r.campaign_id)}">Create test</button><span class="tcount"></span></td>` : `<td class="${k === hot ? 'hot' : ''}">${fm ? fm(r[k]) : esc(r[k])}</td>`).join('') + '</tr>'; }).join('') +
+    `<tr style="font-weight:600"><td>All channels</td><td>${rs(f.spend)}</td><td>${nf(f.identified)}</td><td>${nf(f.registered)}</td><td>${nf(f.confirmed)}</td><td>${nf(f.attended_campaign)}</td><td>${live ? pc(blendShow) : '–'}</td><td>${rs(f.confirmed ? f.spend / f.confirmed : null)}</td><td>${rs(f.attended_campaign ? f.spend / f.attended_campaign : null)}</td><td></td></tr></tbody>`;
+  const lab = {brochure_download: 'Downloaded the brochure', event_question_submitted: 'Asked a question', nurture_email_clicked: 'Clicked a nurture email', opted_out: 'Opted out of email'};
+  if (!live) { $('eng').innerHTML = '<tr><td style="white-space:normal;text-align:left;color:var(--mut)">Show-up by engagement fills in once the gates open. Pick a date from 12 Apr, or Final, to see it.</td></tr>'; return; }
+  $('eng').innerHTML = '<tr><th>Action</th><th>People</th><th>Show-up with</th><th>Without</th><th>Gap</th></tr>' + S.eng.map(e => `<tr><td>${esc(lab[e.event_type] || e.event_type)}</td><td>${nf(e.with_n)}</td><td>${pc(e.with_rate)}</td><td>${pc(e.without_rate)}</td><td class="${(e.with_rate - e.without_rate) > 0.05 ? 'up' : ''}">${e.with_rate == null || e.without_rate == null ? '–' : ((e.with_rate - e.without_rate) * 100).toFixed(1) + ' pts'}</td></tr>`).join('');
+}
+
+function drawWeeks() {
+  const s = $('weekFig').querySelector('svg'), W = s.clientWidth, H = s.clientHeight;
+  if (!W) return;
+  const weeks = [...new Set(S.week.map(r => r.week))], ids = Object.keys(COLORS), m = {l: 36, r: 8, t: 10, b: 24};
+  const tot = weeks.map(w => S.week.filter(r => r.week === w).reduce((a, r) => a + r.registrations, 0)), top = Math.max(...tot, 10) * 1.1;
+  const bw = (W - m.l - m.r) / Math.max(weeks.length, 1), y = v => (H - m.b) - v / top * (H - m.t - m.b);
+  let out = '';
+  for (let v = 0; v <= top; v += top > 400 ? 200 : 100) out += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 5}" y="${y(v) + 4}" font-size="10.5" text-anchor="end" fill="var(--mut)">${v}</text>`;
+  weeks.forEach((w, i) => { let acc = 0; for (const id of ids) { const n = (S.week.find(r => r.week === w && r.campaign_id === id) || {}).registrations || 0; if (!n) continue; out += `<rect x="${m.l + i * bw + 2}" y="${y(acc + n)}" width="${Math.max(bw - 4, 2)}" height="${y(acc) - y(acc + n)}" fill="${COLORS[id]}"><title>${esc(w)}: ${n}</title></rect>`; acc += n; }
+    if (i % (W < 520 ? 3 : 2) === 0) out += `<text x="${m.l + i * bw + bw / 2}" y="${H - 8}" font-size="10.5" text-anchor="middle" fill="var(--mut)">${new Date(w + 'T00:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'})}</text>`; });
+  s.innerHTML = weeks.length ? out : `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mut)">No registrations yet</text>`;
+  $('weekLegend').innerHTML = S.ch.map(r => `<span><i style="background:${COLORS[r.campaign_id]};height:10px;width:10px"></i>${esc(r.campaign_name)}</span>`).join('');
+}
+
+function route() {
+  const TABS = ['measure', 'diagnose', 'decide', 'execute', 'copilot'], ALIAS = {plan: 'decide', campaigns: 'execute', tasks: 'execute'}, raw = location.hash.slice(1), h = TABS.includes(raw) ? raw : ALIAS[raw] || 'measure';
+  if (!db) return;
+  document.querySelector('.asof').hidden = h === 'decide' || h === 'execute';
+  if (h === 'copilot') setTimeout(() => $('chatIn').focus(), 50);
+  TABS.forEach(k => { $(k).hidden = k !== h; $('t-' + k).toggleAttribute('aria-current', k === h); if (k === h) $('t-' + k).setAttribute('aria-current', 'page'); });
+  requestAnimationFrame(() => { drawPace(); drawWeeks(); });
+}
+addEventListener('hashchange', route);
+const ro = new ResizeObserver(() => { if (db && S.f) { drawPace(); drawWeeks(); } });
+ro.observe(document.body);
+boot().catch(e => { $('load').textContent = 'Could not load the data: ' + e.message; });
+}
+</script>
+</body>
+</html>

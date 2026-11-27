@@ -1,0 +1,8 @@
+[
+{"table": "marketing", "rows_in": 483, "duplicates_removed": 2, "rows_out": 481, "key": "activity_id"},
+{"table": "people", "rows_in": 3685, "duplicates_removed": 0, "rows_out": 3685, "key": "person_id"},
+{"table": "interactions", "rows_in": 11650, "duplicates_removed": 0, "rows_out": 11650, "key": "interaction_id"},
+{"table": "registrations", "rows_in": 2840, "duplicates_removed": 0, "rows_out": 2840, "key": "registration_id"},
+{"table": "reg_history", "rows_in": 5911, "duplicates_removed": 4, "rows_out": 5907, "key": "history_id"},
+{"table": "checkins", "rows_in": 3390, "duplicates_removed": 20, "rows_out": 3370, "key": "event_id"}
+]

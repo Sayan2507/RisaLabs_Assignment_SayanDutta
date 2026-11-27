@@ -1,0 +1,6 @@
+-- Rebuild the snapshot tables for settings.as_of (run after every as-of change)
+DELETE FROM s_people_ext; INSERT INTO s_people_ext SELECT * FROM src_people_ext;
+DELETE FROM s_reg_status; INSERT INTO s_reg_status SELECT * FROM src_reg_status;
+DELETE FROM s_attendees;  INSERT INTO s_attendees  SELECT * FROM src_attendees;
+DELETE FROM s_gate;       INSERT INTO s_gate       SELECT * FROM src_gate;
+DELETE FROM s_activity;   INSERT INTO s_activity   SELECT * FROM src_activity;
